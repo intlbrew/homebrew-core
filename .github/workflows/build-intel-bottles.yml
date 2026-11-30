@@ -25,6 +25,11 @@ env:
   HOMEBREW_NO_AUTO_UPDATE: 1
   HOMEBREW_NO_INSTALL_FROM_API: 1
   HOMEBREW_NO_BUILD_ERROR_ISSUES: 1
+  HOMEBREW_CORE_GIT_REMOTE: https://github.com/intlbrew/homebrew-core
+
+defaults:
+  run:
+    shell: bash -xeuo pipefail {0}
 
 permissions:
   contents: read
@@ -154,6 +159,8 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
+      attestations: write
+      id-token: write
     env:
       FORMULA: ${{ needs.prepare.outputs.formula }}
       FORMULA_VERSION: ${{ needs.prepare.outputs.version }}
@@ -290,6 +297,8 @@ jobs:
       - name: Check release asset limit
         env:
           CHECKSUMS: ${{ steps.assets.outputs.checksums }}
+          FORMULA: ${{ needs.prepare.outputs.formula }}
+          FORMULA_VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           release_id="$(gh api "repos/$GH_REPO/releases/tags/bottles" --jq '.id')"
           assets="$(gh api --paginate --slurp "repos/$GH_REPO/releases/$release_id/assets?per_page=100" --jq 'add // []')"
@@ -299,6 +308,13 @@ jobs:
             if jq --exit-status --arg name "$name" 'any(.[]; .name == $name)' <<< "$assets" > /dev/null
             then
               echo "::error::Release asset $name already exists. Refusing to overwrite an immutable bottle; rebuild with a new bottle rebuild number."
+              exit 1
+            fi
+            rebuild_suffix="${name##*.bottle}"
+            all_name="${FORMULA}--${FORMULA_VERSION}.all.bottle${rebuild_suffix}"
+            if jq --exit-status --arg name "$all_name" 'any(.[]; .name == $name)' <<< "$assets" > /dev/null
+            then
+              echo "::error::Release asset $all_name already exists. Refusing to overwrite an immutable bottle; rebuild with a new bottle rebuild number."
               exit 1
             fi
           done < "$CHECKSUMS"
@@ -313,17 +329,39 @@ jobs:
           fi
 
       - name: Upload bottles and merge formula metadata
-        env:
-          CHECKSUMS: ${{ steps.assets.outputs.checksums }}
+        id: upload
         run: |
           cd "$BOTTLES_DIR"
           brew pr-upload \
             --verbose \
             --root-url="https://github.com/intlbrew/homebrew-core/releases/download/bottles"
 
+          published_checksums="$RUNNER_TEMP/intel-bottle-published-checksums.tsv"
+          : > "$published_checksums"
+          has_bottles=false
+          while IFS= read -r file
+          do
+            has_bottles=true
+            name="${file##*/}"
+            sha256="$(sha256sum "$file" | cut -d ' ' -f 1)"
+            printf '%s\t%s\n' "$name" "$sha256" >> "$published_checksums"
+          done < <(find "$BOTTLES_DIR" -maxdepth 1 -type f -name '*.bottle*.tar.gz' -print | sort)
+
+          {
+            echo "checksums=$published_checksums"
+            echo "has_bottles=$has_bottles"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Generate bottle provenance attestations
+        if: steps.upload.outputs.has_bottles == 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ env.BOTTLES_DIR }}/*.bottle*.tar.gz
+
       - name: Verify published SHA-256 digests
+        if: steps.upload.outputs.has_bottles == 'true'
         env:
-          CHECKSUMS: ${{ steps.assets.outputs.checksums }}
+          CHECKSUMS: ${{ steps.upload.outputs.checksums }}
         run: |
           release_id="$(gh api "repos/$GH_REPO/releases/tags/bottles" --jq '.id')"
           assets="$(gh api --paginate --slurp "repos/$GH_REPO/releases/$release_id/assets?per_page=100" --jq 'add // []')"
