@@ -1,8 +1,8 @@
 class Ipsw < Formula
   desc "Research tool for iOS & macOS devices"
   homepage "https://blacktop.github.io/ipsw"
-  url "https://github.com/blacktop/ipsw/archive/refs/tags/v3.1.752.tar.gz"
-  sha256 "06407cceb8e591774ffe285a7bfb430692f5914b3ba4bf21a20b4c2c0a9ad4fc"
+  url "https://github.com/blacktop/ipsw/archive/refs/tags/v3.1.756.tar.gz"
+  sha256 "2754cf044104e85ea28ad0c6411f1246bb2366f5cfc1c22b9aad6cf217e13212"
   license "MIT"
   head "https://github.com/blacktop/ipsw.git", branch: "master"
 
@@ -12,12 +12,12 @@ class Ipsw < Formula
   end
 
   bottle do
-    manifest_sha256 "8f6c13321c72de79cab9be5406861a19931e3e98bacc5deed4a163fa91c125c4"
-    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "2b601e31bb7d79e5da6b205cbbc17b09be7fbaa3011f67b1ce816b2eb81a9c76"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "147388a95ed3d4fd9bf22c43cd69377ed9b73f50f15547200895241bfa5111a0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "667d918f973db84c5b07e6448918f1e7854308bc5ea5f6c16911aecdea0afa08"
-    sha256 cellar: :any,                 arm64_linux:       "2596a3839624f90b3dd5ab6a308adb3af63c5d72d19b4792e1defc6fc46d682d"
-    sha256 cellar: :any,                 x86_64_linux:      "1f6a3e5143d12e4f522769446c726001118bb9078f0aec87a790a1d6b358eddd"
+    manifest_sha256 "1e8a5adf1a8aeec7dd7f6d9a5292b554e68fab221d01506c5bd450361421e9a6"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "9f7ab4ca7f977135623e5eb8d8638c21bbaf2f27a078deb0a6a37d51e1324ab6"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "811ee19a31d543f1f1218e8d9ff9735ecce23c34a4d172afa010afeae437fa60"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0631b005bf9daddf6d47b9aa7ce408712c6d93430283aa164b3d3b3b281a9972"
+    sha256 cellar: :any,                 arm64_linux:       "83d815dd41e6d06f94fd68f3d0e8dbf2799522523038d2b5de2e43c8f961b485"
+    sha256 cellar: :any,                 x86_64_linux:      "5a4af7b4b197e3fe493a4445a914523e342cb67884f7d6621fb1aba3dfc73e8f"
   end
 
   depends_on "go" => :build

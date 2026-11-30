@@ -1,18 +1,18 @@
 class Jackett < Formula
   desc "API Support for your favorite torrent trackers"
   homepage "https://github.com/Jackett/Jackett"
-  url "https://github.com/Jackett/Jackett/archive/refs/tags/v0.25.56.tar.gz"
-  sha256 "342d8c4968c0db32a538c21e8fadb7f6174555cd44f58f0efbe99a945fd46be3"
+  url "https://github.com/Jackett/Jackett/archive/refs/tags/v0.25.66.tar.gz"
+  sha256 "984c06cb0a7d17371f7a9dc87232abfc29ebba7d53017f506db22a413ed152b9"
   license "GPL-2.0-only"
   head "https://github.com/Jackett/Jackett.git", branch: "master"
 
   bottle do
-    manifest_sha256 "e2920d8189de67093e7507b272a2631401a2f4fab38818426817babe87624c30"
-    sha256 cellar: :any, arm64_golden_gate: "14e1f16fb1b6ae787cbf1520260e462773b302670fde6426dc9cbd510a989917"
-    sha256 cellar: :any, arm64_tahoe:       "6fbe6d9874a52ee2643b622b79634938ccb793087970240d6bcf704213bf0fec"
-    sha256 cellar: :any, arm64_sequoia:     "b4662c38d428bbaa436e758a9d34902a293053766503461044b439599f1279e9"
-    sha256 cellar: :any, arm64_linux:       "7103001c5d4e80a087efafc246ea2c0b3c2be25d1bf8416db82f6c69ba36e50a"
-    sha256 cellar: :any, x86_64_linux:      "62e7327a6291318144e32630f2ce09abea09e09145ccae366744f32a8d13b5d4"
+    manifest_sha256 "40cac6fe07e257cc58044b022521a75e6f9ea72371ddffd08a5709d5e0098ff3"
+    sha256 cellar: :any, arm64_golden_gate: "53469cf25efeafd142f63325ee07938619ba287c8fec9399988b9c12dd7eff04"
+    sha256 cellar: :any, arm64_tahoe:       "e59537047b176b26dd2aa0ad6b279b76965912426907e7ba1e6ec3f0c6b7340a"
+    sha256 cellar: :any, arm64_sequoia:     "513789113ad7a785f84a76de8486f29f277ebd2569c9e795bae367ed3bd30cf2"
+    sha256 cellar: :any, arm64_linux:       "4bad871bcef0be108d059566fd9ee8cce54ad4b7d9b28e02f55631b756d32bd2"
+    sha256 cellar: :any, x86_64_linux:      "8d9432f8d0244b167fbc848346117c40689ac7463c841c6576d414659c653f0c"
   end
 
   depends_on "dotnet@10"
@@ -70,14 +70,9 @@ class Jackett < Formula
 
     port = free_port
 
-    pid = spawn bin/"jackett", "-d", testpath, "-p", port.to_s
-
-    begin
+    with_test_process(bin/"jackett", "-d", testpath, "-p", port.to_s) do
       sleep 15
       assert_match "<title>Jackett</title>", shell_output("curl -b cookiefile -c cookiefile -L --silent http://localhost:#{port}")
-    ensure
-      Process.kill "TERM", pid
-      Process.wait pid
     end
   end
 end
